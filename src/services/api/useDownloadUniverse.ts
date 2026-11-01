@@ -55,8 +55,8 @@ export const useDownloadUniverse = (exchange?: Exchange) => {
             }
 
             const formattedUrl = new URL(url);
-            if (exchange?.name) {
-                formattedUrl.searchParams.set('universeReferral', exchange?.id || '');
+            if (exchange?.id) {
+                formattedUrl.searchParams.set('universeReferral', exchange.id);
             }
 
             try {
