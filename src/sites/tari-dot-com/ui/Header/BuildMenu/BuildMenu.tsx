@@ -11,7 +11,6 @@ import {
     LinkText,
     ContentBox,
     TariImage,
-    Chip,
 } from '../SuperMenu/styles';
 import tariImage from '../images/tari-built.png';
 import Link from 'next/link';
@@ -82,9 +81,7 @@ export default function BuildMenu() {
                                     target="_blank"
                                     onClick={handleLinkClick}
                                 >
-                                    <LinkTitle>
-                                        Build on Ootle <Chip>testnet</Chip>
-                                    </LinkTitle>
+                                    <LinkTitle>Build on Ootle</LinkTitle>
                                     <LinkText>Explore the docs and start building applications.</LinkText>
                                 </LinkButton>
 
