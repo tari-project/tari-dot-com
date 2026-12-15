@@ -215,7 +215,7 @@ importers:
         version: 1.20.17(next@16.4.5(@babel/core@7.29.13(supports-color@8.1.1))(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@8.1.1)(wrangler@4.167.0(@types/node@26.6.11)(vitest@5.1.0(@types/node@26.6.11)(jsdom@31.0.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.46.0)(yaml@2.9.1))))
       '@tanstack/react-query':
         specifier: ^5.108.4
-        version: 5.108.4(@types/react@19.3.0)(react@19.3.1)
+        version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
       '@uniswap/sdk-core':
         specifier: ^7.19.2
         version: 7.22.0
@@ -230,7 +230,7 @@ importers:
         version: 3.31.11(hardhat@2.29.2(supports-color@8.1.1)(typescript@6.0.3))
       '@walletconnect/ethereum-provider':
         specifier: ^2.24.0
-        version: 2.26.0(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
+        version: 2.26.0(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
       ethers:
         specifier: ^6.17.0
         version: 6.17.0
@@ -260,7 +260,7 @@ importers:
         version: 5.7.0(react@19.3.1)
       react-markdown:
         specifier: ^10.1.0
-        version: 10.1.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1)
+        version: 10.1.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
       react-turnstile:
         specifier: ^1.1.5
         version: 1.1.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -281,10 +281,10 @@ importers:
         version: 2.58.8(typescript@6.0.3)(zod@4.6.7)
       wagmi:
         specifier: ^3.7.7
-        version: 3.7.11(@safe-global/safe-apps-provider@0.18.6(typescript@6.0.3)(zod@4.6.7))(@safe-global/safe-apps-sdk@9.1.0(typescript@6.0.3)(zod@4.6.7))(@tanstack/query-core@5.108.4)(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(@walletconnect/ethereum-provider@2.26.0(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(react@19.3.1)(typescript@6.0.3)(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))
+        version: 3.7.11(@safe-global/safe-apps-provider@0.18.6(typescript@6.0.3)(zod@4.6.7))(@safe-global/safe-apps-sdk@9.1.0(typescript@6.0.3)(zod@4.6.7))(@tanstack/query-core@5.108.4)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(@types/react@19.3.3)(@walletconnect/ethereum-provider@2.26.0(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(react@19.3.1)(typescript@6.0.3)(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))
       zustand:
         specifier: ^5.0.15
-        version: 5.1.0(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1))
+        version: 5.1.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1))
     devDependencies:
       '@eslint/eslintrc':
         specifier: ^3.3.7
@@ -294,16 +294,16 @@ importers:
         version: 10.4.2
       '@testing-library/react':
         specifier: ^16.3.3
-        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
       '@types/react':
-        specifier: ^19.2.18
-        version: 19.3.0
+        specifier: ^19.3.3
+        version: 19.3.3
       '@types/react-dom':
         specifier: ^19.2.5
-        version: 19.3.0(@types/react@19.3.0)
+        version: 19.3.0(@types/react@19.3.3)
       '@types/styled-components':
         specifier: ^5.1.36
         version: 5.1.36
@@ -2421,8 +2421,8 @@ packages:
     peerDependencies:
       '@types/react': ^19.3.0
 
-  '@types/react@19.3.0':
-    resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
+  '@types/react@19.3.3':
+    resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
 
   '@types/styled-components@5.1.36':
     resolution: {integrity: sha512-pGMRNY5G2rNDKEv2DOiFYa7Ft1r0jrhmgBwHhOMzPTgCjO76bCot0/4uEfqj7K0Jf1KdQmDtAuaDk9EAs9foSw==}
@@ -6950,7 +6950,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.14
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@base-org/account@2.4.0(@types/react@19.3.0)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)':
+  '@base-org/account@2.4.0(@types/react@19.3.3)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@coinbase/cdp-sdk': 1.62.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       '@noble/hashes': 1.4.0
@@ -6960,7 +6960,7 @@ snapshots:
       ox: 0.6.9(typescript@6.0.3)(zod@4.6.7)
       preact: 10.24.2
       viem: 2.58.8(typescript@6.0.3)(zod@4.6.7)
-      zustand: 5.0.3(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1))
+      zustand: 5.0.3(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1))
     transitivePeerDependencies:
       - '@types/react'
       - '@x402/core'
@@ -7565,9 +7565,9 @@ snapshots:
 
   '@lit-labs/ssr-dom-shim@1.6.0': {}
 
-  '@lit/react@1.0.8(@types/react@19.3.0)':
+  '@lit/react@1.0.8(@types/react@19.3.3)':
     dependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
     optional: true
 
   '@lit/reactive-element@2.1.2':
@@ -7844,12 +7844,12 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-controllers@1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)':
+  '@reown/appkit-controllers@1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
       '@reown/appkit-common': 1.8.19(typescript@6.0.3)(zod@4.6.7)
       '@reown/appkit-wallet': 1.8.19(typescript@6.0.3)
       '@walletconnect/universal-provider': 2.23.7(aws4fetch@1.0.20)(typescript@6.0.3)(zod@4.6.7)
-      valtio: 2.1.7(@types/react@19.3.0)(react@19.3.1)
+      valtio: 2.1.7(@types/react@19.3.3)(react@19.3.1)
       viem: 2.58.8(typescript@6.0.3)(zod@4.6.7)
     transitivePeerDependencies:
       - '@azure/app-configuration'
@@ -7880,14 +7880,14 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-pay@1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)':
+  '@reown/appkit-pay@1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@reown/appkit-common': 1.8.19(typescript@6.0.3)(zod@4.6.7)
-      '@reown/appkit-controllers': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
-      '@reown/appkit-ui': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
-      '@reown/appkit-utils': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(valtio@2.1.7(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
+      '@reown/appkit-controllers': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
+      '@reown/appkit-ui': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
+      '@reown/appkit-utils': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
       lit: 3.3.0
-      valtio: 2.1.7(@types/react@19.3.0)(react@19.3.1)
+      valtio: 2.1.7(@types/react@19.3.3)(react@19.3.1)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -7930,13 +7930,13 @@ snapshots:
     dependencies:
       buffer: 6.0.3
 
-  '@reown/appkit-scaffold-ui@1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(valtio@2.1.7(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)':
+  '@reown/appkit-scaffold-ui@1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@reown/appkit-common': 1.8.19(typescript@6.0.3)(zod@4.6.7)
-      '@reown/appkit-controllers': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
-      '@reown/appkit-pay': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
-      '@reown/appkit-ui': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
-      '@reown/appkit-utils': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(valtio@2.1.7(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
+      '@reown/appkit-controllers': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
+      '@reown/appkit-pay': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
+      '@reown/appkit-ui': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
+      '@reown/appkit-utils': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
       '@reown/appkit-wallet': 1.8.19(typescript@6.0.3)
       lit: 3.3.0
     transitivePeerDependencies:
@@ -7978,11 +7978,11 @@ snapshots:
       - valtio
       - zod
 
-  '@reown/appkit-ui@1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)':
+  '@reown/appkit-ui@1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
       '@phosphor-icons/webcomponents': 2.1.5
       '@reown/appkit-common': 1.8.19(typescript@6.0.3)(zod@4.6.7)
-      '@reown/appkit-controllers': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
+      '@reown/appkit-controllers': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
       '@reown/appkit-wallet': 1.8.19(typescript@6.0.3)
       lit: 3.3.0
       qrcode: 1.5.3
@@ -8015,19 +8015,19 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-utils@1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(valtio@2.1.7(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)':
+  '@reown/appkit-utils@1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@reown/appkit-common': 1.8.19(typescript@6.0.3)(zod@4.6.7)
-      '@reown/appkit-controllers': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
+      '@reown/appkit-controllers': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
       '@reown/appkit-polyfills': 1.8.19
       '@reown/appkit-wallet': 1.8.19(typescript@6.0.3)
       '@wallet-standard/wallet': 1.1.0
       '@walletconnect/logger': 3.0.2
       '@walletconnect/universal-provider': 2.23.7(aws4fetch@1.0.20)(typescript@6.0.3)(zod@4.6.7)
-      valtio: 2.1.7(@types/react@19.3.0)(react@19.3.1)
+      valtio: 2.1.7(@types/react@19.3.3)(react@19.3.1)
       viem: 2.58.8(typescript@6.0.3)(zod@4.6.7)
     optionalDependencies:
-      '@base-org/account': 2.4.0(@types/react@19.3.0)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
+      '@base-org/account': 2.4.0(@types/react@19.3.3)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
       '@safe-global/safe-apps-provider': 0.18.6(typescript@6.0.3)(zod@4.6.7)
       '@safe-global/safe-apps-sdk': 9.1.0(typescript@6.0.3)(zod@4.6.7)
     transitivePeerDependencies:
@@ -8080,23 +8080,23 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@reown/appkit@1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)':
+  '@reown/appkit@1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@reown/appkit-common': 1.8.19(typescript@6.0.3)(zod@4.6.7)
-      '@reown/appkit-controllers': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
-      '@reown/appkit-pay': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
+      '@reown/appkit-controllers': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
+      '@reown/appkit-pay': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
       '@reown/appkit-polyfills': 1.8.19
-      '@reown/appkit-scaffold-ui': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(valtio@2.1.7(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
-      '@reown/appkit-ui': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
-      '@reown/appkit-utils': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(valtio@2.1.7(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
+      '@reown/appkit-scaffold-ui': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
+      '@reown/appkit-ui': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
+      '@reown/appkit-utils': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
       '@reown/appkit-wallet': 1.8.19(typescript@6.0.3)
       '@walletconnect/universal-provider': 2.23.7(aws4fetch@1.0.20)(typescript@6.0.3)(zod@4.6.7)
       bs58: 6.0.0
       semver: 7.7.2
-      valtio: 2.1.7(@types/react@19.3.0)(react@19.3.1)
+      valtio: 2.1.7(@types/react@19.3.3)(react@19.3.1)
       viem: 2.58.8(typescript@6.0.3)(zod@4.6.7)
     optionalDependencies:
-      '@lit/react': 1.0.8(@types/react@19.3.0)
+      '@lit/react': 1.0.8(@types/react@19.3.3)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -9059,12 +9059,12 @@ snapshots:
 
   '@tanstack/query-core@5.108.4': {}
 
-  '@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1)':
+  '@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
       '@tanstack/query-core': 5.108.4
       react: 19.3.1
     optionalDependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
 
   '@testing-library/dom@10.4.2':
     dependencies:
@@ -9077,15 +9077,15 @@ snapshots:
       picocolors: 1.1.1
       pretty-format: 27.5.1
 
-  '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 7.29.14
       '@testing-library/dom': 10.4.2
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.0
-      '@types/react-dom': 19.3.0(@types/react@19.3.0)
+      '@types/react': 19.3.3
+      '@types/react-dom': 19.3.0(@types/react@19.3.3)
 
   '@tsconfig/node18@18.2.8': {}
 
@@ -9117,9 +9117,9 @@ snapshots:
     dependencies:
       '@types/unist': 3.0.3
 
-  '@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0)':
+  '@types/hoist-non-react-statics@3.3.7(@types/react@19.3.3)':
     dependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
       hoist-non-react-statics: 3.3.2
 
   '@types/js-cookie@3.0.6': {}
@@ -9151,18 +9151,18 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
-  '@types/react-dom@19.3.0(@types/react@19.3.0)':
+  '@types/react-dom@19.3.0(@types/react@19.3.3)':
     dependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
 
-  '@types/react@19.3.0':
+  '@types/react@19.3.3':
     dependencies:
       csstype: 3.2.4
 
   '@types/styled-components@5.1.36':
     dependencies:
-      '@types/hoist-non-react-statics': 3.3.7(@types/react@19.3.0)
-      '@types/react': 19.3.0
+      '@types/hoist-non-react-statics': 3.3.7(@types/react@19.3.3)
+      '@types/react': 19.3.3
       csstype: 3.2.4
 
   '@types/stylis@4.2.7': {}
@@ -9419,22 +9419,22 @@ snapshots:
 
   '@vitest/spy@5.1.0': {}
 
-  '@wagmi/connectors@8.2.4(@safe-global/safe-apps-provider@0.18.6(typescript@6.0.3)(zod@4.6.7))(@safe-global/safe-apps-sdk@9.1.0(typescript@6.0.3)(zod@4.6.7))(@wagmi/core@3.6.9(@tanstack/query-core@5.108.4)(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.8(typescript@6.0.3)(zod@4.6.7)))(@walletconnect/ethereum-provider@2.26.0(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(typescript@6.0.3)(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))':
+  '@wagmi/connectors@8.2.4(@safe-global/safe-apps-provider@0.18.6(typescript@6.0.3)(zod@4.6.7))(@safe-global/safe-apps-sdk@9.1.0(typescript@6.0.3)(zod@4.6.7))(@wagmi/core@3.6.9(@tanstack/query-core@5.108.4)(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.8(typescript@6.0.3)(zod@4.6.7)))(@walletconnect/ethereum-provider@2.26.0(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(typescript@6.0.3)(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))':
     dependencies:
-      '@wagmi/core': 3.6.9(@tanstack/query-core@5.108.4)(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))
+      '@wagmi/core': 3.6.9(@tanstack/query-core@5.108.4)(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))
       viem: 2.58.8(typescript@6.0.3)(zod@4.6.7)
     optionalDependencies:
       '@safe-global/safe-apps-provider': 0.18.6(typescript@6.0.3)(zod@4.6.7)
       '@safe-global/safe-apps-sdk': 9.1.0(typescript@6.0.3)(zod@4.6.7)
-      '@walletconnect/ethereum-provider': 2.26.0(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
+      '@walletconnect/ethereum-provider': 2.26.0(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
       typescript: 6.0.3
 
-  '@wagmi/core@3.6.9(@tanstack/query-core@5.108.4)(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))':
+  '@wagmi/core@3.6.9(@tanstack/query-core@5.108.4)(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))':
     dependencies:
       eventemitter3: 5.0.1
       mipd: 0.0.7(typescript@6.0.3)
       viem: 2.58.8(typescript@6.0.3)(zod@4.6.7)
-      zustand: 5.0.0(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1))
+      zustand: 5.0.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1))
     optionalDependencies:
       '@tanstack/query-core': 5.108.4
       typescript: 6.0.3
@@ -9542,9 +9542,9 @@ snapshots:
     dependencies:
       tslib: 1.14.1
 
-  '@walletconnect/ethereum-provider@2.26.0(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)':
+  '@walletconnect/ethereum-provider@2.26.0(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)':
     dependencies:
-      '@reown/appkit': 1.8.19(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
+      '@reown/appkit': 1.8.19(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
       '@walletconnect/jsonrpc-types': 1.0.4
       '@walletconnect/keyvaluestorage': 1.1.1(aws4fetch@1.0.20)
       '@walletconnect/types': 2.26.0(aws4fetch@1.0.20)
@@ -12733,11 +12733,11 @@ snapshots:
 
   react-is@17.0.2: {}
 
-  react-markdown@10.1.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1):
+  react-markdown@10.1.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1):
     dependencies:
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
       devlop: 1.1.0
       hast-util-to-jsx-runtime: 2.3.7(supports-color@8.1.1)
       html-url-attributes: 3.0.1
@@ -13562,11 +13562,11 @@ snapshots:
 
   uuid@14.0.3: {}
 
-  valtio@2.1.7(@types/react@19.3.0)(react@19.3.1):
+  valtio@2.1.7(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       proxy-compare: 3.0.1
     optionalDependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
       react: 19.3.1
 
   vary@1.1.2: {}
@@ -13673,11 +13673,11 @@ snapshots:
     dependencies:
       xml-name-validator: 5.0.0
 
-  wagmi@3.7.11(@safe-global/safe-apps-provider@0.18.6(typescript@6.0.3)(zod@4.6.7))(@safe-global/safe-apps-sdk@9.1.0(typescript@6.0.3)(zod@4.6.7))(@tanstack/query-core@5.108.4)(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(@walletconnect/ethereum-provider@2.26.0(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(react@19.3.1)(typescript@6.0.3)(viem@2.58.8(typescript@6.0.3)(zod@4.6.7)):
+  wagmi@3.7.11(@safe-global/safe-apps-provider@0.18.6(typescript@6.0.3)(zod@4.6.7))(@safe-global/safe-apps-sdk@9.1.0(typescript@6.0.3)(zod@4.6.7))(@tanstack/query-core@5.108.4)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(@types/react@19.3.3)(@walletconnect/ethereum-provider@2.26.0(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(react@19.3.1)(typescript@6.0.3)(viem@2.58.8(typescript@6.0.3)(zod@4.6.7)):
     dependencies:
-      '@tanstack/react-query': 5.108.4(@types/react@19.3.0)(react@19.3.1)
-      '@wagmi/connectors': 8.2.4(@safe-global/safe-apps-provider@0.18.6(typescript@6.0.3)(zod@4.6.7))(@safe-global/safe-apps-sdk@9.1.0(typescript@6.0.3)(zod@4.6.7))(@wagmi/core@3.6.9(@tanstack/query-core@5.108.4)(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.8(typescript@6.0.3)(zod@4.6.7)))(@walletconnect/ethereum-provider@2.26.0(@types/react@19.3.0)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(typescript@6.0.3)(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))
-      '@wagmi/core': 3.6.9(@tanstack/query-core@5.108.4)(@types/react@19.3.0)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))
+      '@tanstack/react-query': 5.108.4(@types/react@19.3.3)(react@19.3.1)
+      '@wagmi/connectors': 8.2.4(@safe-global/safe-apps-provider@0.18.6(typescript@6.0.3)(zod@4.6.7))(@safe-global/safe-apps-sdk@9.1.0(typescript@6.0.3)(zod@4.6.7))(@wagmi/core@3.6.9(@tanstack/query-core@5.108.4)(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.8(typescript@6.0.3)(zod@4.6.7)))(@walletconnect/ethereum-provider@2.26.0(@types/react@19.3.3)(aws4fetch@1.0.20)(debug@4.4.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(typescript@6.0.3)(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))
+      '@wagmi/core': 3.6.9(@tanstack/query-core@5.108.4)(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))
       react: 19.3.1
       use-sync-external-store: 1.4.0(react@19.3.1)
       viem: 2.58.8(typescript@6.0.3)(zod@4.6.7)
@@ -13937,22 +13937,22 @@ snapshots:
 
   zod@4.6.7: {}
 
-  zustand@5.0.0(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1)):
+  zustand@5.0.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1)):
     optionalDependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
       react: 19.3.1
       use-sync-external-store: 1.4.0(react@19.3.1)
 
-  zustand@5.0.3(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1)):
+  zustand@5.0.3(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1)):
     optionalDependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
       react: 19.3.1
       use-sync-external-store: 1.4.0(react@19.3.1)
     optional: true
 
-  zustand@5.1.0(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1)):
+  zustand@5.1.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1)):
     optionalDependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
       react: 19.3.1
       use-sync-external-store: 1.4.0(react@19.3.1)
 
