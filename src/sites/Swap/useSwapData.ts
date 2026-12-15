@@ -18,7 +18,13 @@ import {
 import { SwapExecutionProps, useUniswapV3Interactions } from '@/ui-shared/hooks/swap/useSwapV3';
 import { V3TradeDetails, SwapField, SwapTransaction } from '@/ui-shared/hooks/swap/lib/types';
 import { useTokenDisplayInfo } from './helpers/useTokenInfo';
-import { cleanFormattedNumber, formatNumberWithCommas } from './helpers/formatNumberInputValues';
+import {
+    cleanFormattedNumber,
+    compareTokensByBalance,
+    formatNumberWithCommas,
+    isInsufficientBalance,
+    sanitizeNumberInput,
+} from './helpers/formatNumberInputValues';
 import { ethers } from 'ethers';
 
 export type TokenSymbol = EnabledTokensEnum;
@@ -112,38 +118,10 @@ export const useSwapData = () => {
 
     const notEnoughBalance = useMemo(() => {
         if (direction === 'toXtm') {
-            if (
-                !ethTokenDisplay?.rawBalance ||
-                !ethTokenAmount ||
-                !ethTokenDisplay.decimals ||
-                Number(ethTokenAmount) <= 0
-            )
-                return false;
-            try {
-                const amountBigInt = viemParseUnits(ethTokenAmount, ethTokenDisplay.decimals);
-                return amountBigInt > ethTokenDisplay.rawBalance;
-            } catch {
-                return true;
-            }
-        } else {
-            if (!xtmTokenDisplay?.rawBalance || !wxtmAmount || !xtmTokenDisplay.decimals || Number(wxtmAmount) <= 0)
-                return false;
-            try {
-                const amountBigInt = viemParseUnits(wxtmAmount, xtmTokenDisplay.decimals);
-                return amountBigInt > xtmTokenDisplay.rawBalance;
-            } catch {
-                return true;
-            }
+            return isInsufficientBalance(ethTokenAmount, ethTokenDisplay?.rawBalance, ethTokenDisplay?.decimals);
         }
-    }, [
-        direction,
-        ethTokenDisplay?.rawBalance,
-        ethTokenDisplay?.decimals,
-        ethTokenAmount,
-        xtmTokenDisplay?.rawBalance,
-        xtmTokenDisplay?.decimals,
-        wxtmAmount,
-    ]);
+        return isInsufficientBalance(wxtmAmount, xtmTokenDisplay?.rawBalance, xtmTokenDisplay?.decimals);
+    }, [direction, ethTokenDisplay, ethTokenAmount, xtmTokenDisplay, wxtmAmount]);
 
     const baseSelectableTokensForList = useMemo((): Omit<
         SelectableTokenInfo,
@@ -257,9 +235,10 @@ export const useSwapData = () => {
 
                 if (baseToken.address === null) {
                     rawBalance = nativeTokenBalanceDataForList?.value;
-                    balanceStr = rawBalance
-                        ? formatDisplayBalanceForSelectable(rawBalance, baseToken.decimals, baseToken.symbol)
-                        : undefined;
+                    balanceStr =
+                        rawBalance !== undefined
+                            ? formatDisplayBalanceForSelectable(rawBalance, baseToken.decimals, baseToken.symbol)
+                            : undefined;
                 } else {
                     const contractIndex = selectableTokensContracts.findIndex(
                         (c) => c.address.toLowerCase() === baseToken.address?.toLowerCase(),
@@ -267,9 +246,10 @@ export const useSwapData = () => {
                     const balanceResult =
                         contractIndex !== -1 && erc20BalancesData ? erc20BalancesData[contractIndex] : undefined;
                     if (balanceResult?.status === 'success') rawBalance = balanceResult.result as bigint;
-                    balanceStr = rawBalance
-                        ? formatDisplayBalanceForSelectable(rawBalance, baseToken.decimals, baseToken.symbol)
-                        : undefined;
+                    balanceStr =
+                        rawBalance !== undefined
+                            ? formatDisplayBalanceForSelectable(rawBalance, baseToken.decimals, baseToken.symbol)
+                            : undefined;
                 }
 
                 const pricePerToken = baseToken.symbol ? tokenPrices[baseToken.symbol] : undefined;
@@ -287,18 +267,7 @@ export const useSwapData = () => {
                     pricePerTokenUSD: pricePerToken,
                 };
             })
-            .sort((a, b) => {
-                const valA =
-                    a.rawBalance && a.pricePerTokenUSD
-                        ? parseFloat(viemFormatUnits(a.rawBalance, a.decimals)) * a.pricePerTokenUSD
-                        : 0;
-                const valB =
-                    b.rawBalance && b.pricePerTokenUSD
-                        ? parseFloat(viemFormatUnits(b.rawBalance, b.decimals)) * b.pricePerTokenUSD
-                        : 0;
-                if (valB !== valA) return valB - valA;
-                return (b.rawBalance || 0n) > (a.rawBalance || 0n) ? 1 : -1;
-            });
+            .sort(compareTokensByBalance);
     }, [
         baseSelectableTokensForList,
         erc20BalancesData,
@@ -331,11 +300,12 @@ export const useSwapData = () => {
                 tokenUsedForParsingAmount = toUiTokenDefinition;
             }
 
+            const cleanAmountStr = cleanFormattedNumber(amountTypedByUserStr);
             if (
                 !tokenUsedForParsingAmount ||
-                !amountTypedByUserStr ||
-                Number.isNaN(Number(amountTypedByUserStr)) ||
-                Number(amountTypedByUserStr) <= 0
+                !cleanAmountStr ||
+                Number.isNaN(Number(cleanAmountStr)) ||
+                Number(cleanAmountStr) <= 0
             ) {
                 clearCalculatedDetails();
                 if (lastUpdatedField === 'ethTokenField' && wxtmAmount !== '') setWxtmAmount('');
@@ -346,7 +316,7 @@ export const useSwapData = () => {
 
             setIsCalculatingQuote(true);
             try {
-                const amountForCalcWei = viemParseUnits(amountTypedByUserStr, tokenUsedForParsingAmount.decimals);
+                const amountForCalcWei = viemParseUnits(cleanAmountStr, tokenUsedForParsingAmount.decimals);
                 const details = await getTradeDetails(amountForCalcWei.toString(), lastUpdatedField, signal);
 
                 if (signal.aborted) {
@@ -449,11 +419,12 @@ export const useSwapData = () => {
 
     const handleNumberInput = (rawValue: string, field: SwapField) => {
         clearCalculatedDetails();
-        const value = cleanFormattedNumber(rawValue);
+        const sanitizedValue = sanitizeNumberInput(rawValue);
+        if (sanitizedValue === null) return;
 
         const currentUiTokenDef = field === 'ethTokenField' ? fromUiTokenDefinition : toUiTokenDefinition;
         const maxDecimals = currentUiTokenDef?.decimals ?? 18;
-        let processedValue = value;
+        let processedValue = sanitizedValue;
 
         const isEffectivelyZeroOrInvalid =
             processedValue === '' || processedValue === '.' || Number(processedValue) <= 0;
@@ -473,9 +444,6 @@ export const useSwapData = () => {
             if (abortController.current) abortController.current.abort();
             return;
         }
-
-        const regex = /^\d*\.?\d*$/;
-        if (!regex.test(processedValue) || (processedValue !== '.' && Number.isNaN(Number(processedValue)))) return;
 
         if (processedValue.length > 1 && processedValue.startsWith('0') && !processedValue.startsWith('0.')) {
             processedValue = processedValue.substring(1);
