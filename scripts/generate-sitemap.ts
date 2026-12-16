@@ -10,6 +10,27 @@ const gitLastModified = async (pathName: string): Promise<Date> => {
     return new Date(stdout);
 };
 
+// One git call for a whole directory: returns the last commit date of each file in it.
+// Paths are the ones git prints, i.e. relative to the repo root with forward slashes.
+const gitLastModifiedByPath = async (paths: string[]): Promise<Map<string, Date>> => {
+    const { stdout } = await sh('git', ['log', '--format=%x00%cI', '--name-only', '--', ...paths]);
+    const dates = new Map<string, Date>();
+    let commitDate = new Date(NaN);
+    for (const line of stdout.split('\n')) {
+        const entry = line.trim();
+        if (!entry) continue;
+        if (entry.startsWith('\0')) {
+            commitDate = new Date(entry.slice(1));
+            continue;
+        }
+        // git walks history newest first, so the first commit that lists a path is its last edit.
+        if (!dates.has(entry) && !Number.isNaN(commitDate.getTime())) {
+            dates.set(entry, commitDate);
+        }
+    }
+    return dates;
+};
+
 interface Route {
     url: string;
     lastModified: Date;
@@ -58,11 +79,21 @@ const lastModifiedInPaths = async (paths: string[]): Promise<Date> => {
     return dates.sort((a, b) => b.getTime() - a.getTime())[0];
 };
 
-const routesFromJSON = async (prefix: string, pathName: string, fallbackDate: Date = new Date()): Promise<Route[]> => {
+const routesFromGeneratedMap = async (
+    prefix: string,
+    pathName: string,
+    sourceDir: string,
+    fallbackDate: Date,
+): Promise<Route[]> => {
     const entries: PageEntryMap = JSON.parse(await readFile(pathName, 'utf8'));
+    const lastModifiedByPath = await gitLastModifiedByPath([sourceDir]);
     return Object.entries(entries).map(([slug, entry]) => ({
         url: `${prefix}/${slug}`,
-        lastModified: new Date(entry.date || fallbackDate),
+        // The commit that last touched the markdown file is what changed on the page.
+        // Front matter dates are only a fallback: the lessons have none, and an update
+        // can be edited long after it was published.
+        lastModified:
+            lastModifiedByPath.get(`${sourceDir}/${slug}.md`) || (entry.date ? new Date(entry.date) : fallbackDate),
         changeFrequency: 'yearly',
         priority: 0.5,
     }));
@@ -133,10 +164,16 @@ const buildRoutes = async (): Promise<Route[]> => {
             changeFrequency: 'monthly',
             priority: 0.8,
         },
-        ...(await routesFromJSON('https://tari.com/updates', 'src/generated/updates-map.json')),
-        ...(await routesFromJSON(
+        ...(await routesFromGeneratedMap(
+            'https://tari.com/updates',
+            'src/generated/updates-map.json',
+            '_updates',
+            await lastModifiedInPaths(['_updates']),
+        )),
+        ...(await routesFromGeneratedMap(
             'https://tari.com/lessons',
             'src/generated/lessons-map.json',
+            '_lessons',
             await lastModifiedInPaths(['_lessons']),
         )),
     ];
