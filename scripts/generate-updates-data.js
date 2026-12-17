@@ -55,7 +55,7 @@ const allPosts = postFiles.map((fileName) => {
         title: data.title || slug,
         date: postDate,
         excerpt: data.excerpt || createExcerpt(content),
-        thumbnail: '/assets/updates/img/' + data.thumbnail || '',
+        thumbnail: data.thumbnail ? `/assets/updates/img/${data.thumbnail}` : '',
         og_image: data.og_image || '',
         tag: data.tag || '',
     };
