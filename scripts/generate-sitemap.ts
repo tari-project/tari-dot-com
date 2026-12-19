@@ -1,13 +1,50 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { readFile, writeFile } from 'fs/promises';
 
-const ROOT = path.dirname(import.meta.filename) + '/../';
+const ROOT = path.resolve(path.dirname(import.meta.filename), '..');
+
+export const isValidDate = (value: Date | undefined): value is Date =>
+    value instanceof Date && !Number.isNaN(value.getTime());
+
+export const escapeXml = (value: string): string =>
+    value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+
+export const pickLatestValidDate = (dates: Date[], fallback: Date = new Date()): Date => {
+    const valid = dates.filter(isValidDate);
+    if (valid.length === 0) {
+        return isValidDate(fallback) ? fallback : new Date(0);
+    }
+    return valid.sort((a, b) => b.getTime() - a.getTime())[0];
+};
+
+export const resolveRouteLastModified = (
+    gitDate: Date | undefined,
+    entryDate: string | undefined,
+    fallbackDate: Date,
+): Date => {
+    if (isValidDate(gitDate)) {
+        return gitDate;
+    }
+    if (entryDate) {
+        const parsed = new Date(entryDate);
+        if (isValidDate(parsed)) {
+            return parsed;
+        }
+    }
+    return isValidDate(fallbackDate) ? fallbackDate : new Date();
+};
 
 const gitLastModified = async (pathName: string): Promise<Date> => {
-    let { stdout } = await sh('git', ['log', '-1', '--pretty=format:%cI', pathName]);
+    let { stdout } = await sh('git', ['log', '-1', '--pretty=format:%cI', '--', pathName]);
     stdout = stdout.trim();
-    return new Date(stdout);
+    return stdout ? new Date(stdout) : new Date(NaN);
 };
 
 // One git call for a whole directory: returns the last commit date of each file in it.
@@ -24,14 +61,14 @@ const gitLastModifiedByPath = async (paths: string[]): Promise<Map<string, Date>
             continue;
         }
         // git walks history newest first, so the first commit that lists a path is its last edit.
-        if (!dates.has(entry) && !Number.isNaN(commitDate.getTime())) {
+        if (!dates.has(entry) && isValidDate(commitDate)) {
             dates.set(entry, commitDate);
         }
     }
     return dates;
 };
 
-interface Route {
+export interface Route {
     url: string;
     lastModified: Date;
     changeFrequency: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
@@ -50,6 +87,7 @@ const sh = (cmd: string, args: string[]) => {
         let stdout = '';
         let stderr = '';
         const proc = spawn(cmd, args);
+        proc.on('error', reject);
         proc.stdout.on('data', (data: string) => {
             stdout += data;
         });
@@ -72,11 +110,11 @@ const sh = (cmd: string, args: string[]) => {
 
 const lastModifiedInPaths = async (paths: string[]): Promise<Date> => {
     const dates = await Promise.all(
-        paths.map(async (path: string) => {
-            return gitLastModified(path);
+        paths.map(async (pathName: string) => {
+            return gitLastModified(pathName);
         }),
     );
-    return dates.sort((a, b) => b.getTime() - a.getTime())[0];
+    return pickLatestValidDate(dates);
 };
 
 const routesFromGeneratedMap = async (
@@ -88,12 +126,15 @@ const routesFromGeneratedMap = async (
     const entries: PageEntryMap = JSON.parse(await readFile(pathName, 'utf8'));
     const lastModifiedByPath = await gitLastModifiedByPath([sourceDir]);
     return Object.entries(entries).map(([slug, entry]) => ({
-        url: `${prefix}/${slug}`,
+        url: `${prefix}/${encodeURIComponent(slug)}`,
         // The commit that last touched the markdown file is what changed on the page.
         // Front matter dates are only a fallback: the lessons have none, and an update
         // can be edited long after it was published.
-        lastModified:
-            lastModifiedByPath.get(`${sourceDir}/${slug}.md`) || (entry.date ? new Date(entry.date) : fallbackDate),
+        lastModified: resolveRouteLastModified(
+            lastModifiedByPath.get(`${sourceDir}/${slug}.md`),
+            entry.date,
+            fallbackDate,
+        ),
         changeFrequency: 'yearly',
         priority: 0.5,
     }));
@@ -179,23 +220,41 @@ const buildRoutes = async (): Promise<Route[]> => {
     ];
 };
 
-const genSiteMap = async () => {
-    const routes = await buildRoutes();
-    const innerBlocks = routes.map(
-        (route) => `
+export const formatSitemapXml = (routes: Route[], fallbackDate: Date = new Date()): string => {
+    const innerBlocks = routes.map((route) => {
+        const lastModified = isValidDate(route.lastModified)
+            ? route.lastModified
+            : isValidDate(fallbackDate)
+              ? fallbackDate
+              : new Date(0);
+        return `
   <url>
-    <loc>${route.url}</loc>
-    <lastmod>${route.lastModified.toISOString()}</lastmod>
+    <loc>${escapeXml(route.url)}</loc>
+    <lastmod>${lastModified.toISOString()}</lastmod>
     <changefreq>${route.changeFrequency}</changefreq>
     <priority>${route.priority}</priority>
-  </url>`,
-    );
+  </url>`;
+    });
     return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${innerBlocks.join('')}
 </urlset>
 `;
 };
 
-process.chdir(ROOT);
-const data = await genSiteMap();
-await writeFile('src/app/sitemap.xml', data);
+const genSiteMap = async () => {
+    const routes = await buildRoutes();
+    return formatSitemapXml(routes);
+};
+
+const isMainModule = (): boolean => {
+    if (!process.argv[1]) {
+        return false;
+    }
+    return import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+};
+
+if (isMainModule()) {
+    process.chdir(ROOT);
+    const data = await genSiteMap();
+    await writeFile('src/app/sitemap.xml', data);
+}

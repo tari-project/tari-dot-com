@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     BalanceSortableToken,
     compareTokensByBalance,
+    formatNumberWithCommas,
     isInsufficientBalance,
     sanitizeNumberInput,
 } from './formatNumberInputValues';
@@ -71,6 +72,29 @@ describe('isInsufficientBalance', () => {
     it('returns false for non-numeric or partially typed amounts', () => {
         expect(isInsufficientBalance('not-a-number', 1_000n, 18)).toBe(false);
     });
+
+    it('compares exact decimal precision without parseUnits rounding down', () => {
+        expect(isInsufficientBalance('0.0000001', 0n, 6)).toBe(true);
+        expect(isInsufficientBalance('1.0000001', 1_000_000n, 6)).toBe(true);
+        expect(isInsufficientBalance('0.9999994', 999_999n, 6)).toBe(true);
+        expect(isInsufficientBalance('0.9999994', 1_000_000n, 6)).toBe(false);
+        expect(isInsufficientBalance('0.0000001', 1n, 6)).toBe(false);
+        expect(isInsufficientBalance(`0.${'0'.repeat(350)}1`, 0n, 18)).toBe(true);
+        expect(isInsufficientBalance('1', 1_000n, -1)).toBe(false);
+    });
+});
+
+describe('formatNumberWithCommas', () => {
+    it('returns empty string for non-finite numeric values', () => {
+        expect(formatNumberWithCommas(Number.NaN)).toBe('');
+        expect(formatNumberWithCommas(Number.POSITIVE_INFINITY)).toBe('');
+        expect(formatNumberWithCommas(Number.NEGATIVE_INFINITY)).toBe('');
+    });
+
+    it('formats valid integers and decimals with commas', () => {
+        expect(formatNumberWithCommas('1234567.89')).toBe('1,234,567.89');
+        expect(formatNumberWithCommas('.')).toBe('.');
+    });
 });
 
 describe('compareTokensByBalance', () => {
@@ -118,5 +142,21 @@ describe('compareTokensByBalance', () => {
         const eighteenDecimals = token({ rawBalance: 1_000_000n, pricePerTokenUSD: 1, decimals: 18 });
         expect(compareTokensByBalance(sixDecimals, eighteenDecimals)).toBeLessThan(0);
         expect([eighteenDecimals, sixDecimals].sort(compareTokensByBalance)).toEqual([sixDecimals, eighteenDecimals]);
+    });
+
+    it('handles non-finite prices and invalid decimals without producing NaN comparator results', () => {
+        const nanPrice = token({ rawBalance: 50n, pricePerTokenUSD: Number.NaN, decimals: 6 });
+        const infPrice = token({ rawBalance: 100n, pricePerTokenUSD: Number.POSITIVE_INFINITY, decimals: 6 });
+        const badDecimals = token({ rawBalance: 10n, pricePerTokenUSD: 5, decimals: -2 });
+        const valid = token({ rawBalance: 1_000_000n, pricePerTokenUSD: 2, decimals: 6 });
+        expect(Number.isNaN(compareTokensByBalance(nanPrice, valid))).toBe(false);
+        expect(Number.isNaN(compareTokensByBalance(infPrice, valid))).toBe(false);
+        expect(Number.isNaN(compareTokensByBalance(badDecimals, valid))).toBe(false);
+        expect([nanPrice, badDecimals, valid, infPrice].sort(compareTokensByBalance)).toEqual([
+            valid,
+            infPrice,
+            nanPrice,
+            badDecimals,
+        ]);
     });
 });
