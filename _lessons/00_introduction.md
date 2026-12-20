@@ -1,7 +1,8 @@
 ---
 layout: lesson
 title: Learning the Tari Codebase
-date: 2020-04-10 12:00
+excerpt: An introduction to the Tari developer lessons, featuring editable Rust code snippets you can run directly in your browser.
+date: 2020-04-10T12:00:00Z
 author: Cayle Sharrock
 thumbnail: learn-the-tari-codebase.png
 lead: We're here to help!

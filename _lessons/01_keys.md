@@ -1,7 +1,8 @@
 ---
 layout: lesson
 title: Introduction to Keys
-date: 2020-04-11 12:00
+excerpt: Learn how to generate Ristretto secret and public keys in Rust using the tari_crypto crate.
+date: 2020-04-11T12:00:00Z
 author: Cayle Sharrock
 thumbnail: learn-intro-to-keys.png
 lead: A lot of cryptocurrency is built on top of public and private key infrastructure.

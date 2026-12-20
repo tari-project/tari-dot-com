@@ -1,7 +1,8 @@
 ---
 layout: lesson
 title: Guide for adding new languages to the Tari Universe project
-date: 2024-10-04 12:00
+excerpt: How to fork Tari Universe, translate its JSON locale files, and submit a pull request to add or improve language localizations.
+date: 2024-10-04T12:00:00Z
 author: Solivagant
 thumbnail: learn-the-tari-codebase.png
 lead: A guide to Tari's localization system and how you can contribute new languages.

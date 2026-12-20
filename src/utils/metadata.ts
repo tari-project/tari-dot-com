@@ -15,9 +15,11 @@ export const orgData = (): Organization => ({
 
 export const postToLd = (post: Update | Lesson): WithContext<Article> => {
     const optionalInfo: Partial<Article> = {};
-    if ('date' in post) {
-        // Lessons don't currently have a published date annotated.
+    if ('date' in post && post.date) {
         optionalInfo.datePublished = post.date;
+    }
+    if (post.excerpt) {
+        optionalInfo.description = post.excerpt;
     }
     return {
         '@context': 'https://schema.org',

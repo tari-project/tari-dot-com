@@ -1,7 +1,8 @@
 ---
 layout: lesson
 title: How Tari Works - Part II
-date: 2020-04-21 12:00
+excerpt: Under the hood of Tari peer discovery, Tor hidden service routing, seed node bootstrapping, and sending transactions from Tari Aurora.
+date: 2020-04-21T12:00:00Z
 author: Cayle Sharrock
 thumbnail: learn-how-tari-works-2.png
 lead: A deeper dive into the world of tari and how it works
