@@ -1,7 +1,8 @@
 ---
 layout: lesson
 title: How Tari Works - Part I
-date: 2020-04-17 12:00
+excerpt: How Tari enables reusable Emoji IDs and asynchronous Mimblewimble transactions over an encrypted peer-to-peer DHT network.
+date: 2020-04-17T12:00:00Z
 author: Cayle Sharrock
 thumbnail: learn-how-tari-works.png
 lead: A high level view of the world of Tari and how it works

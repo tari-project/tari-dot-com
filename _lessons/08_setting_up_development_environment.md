@@ -1,7 +1,8 @@
 ---
 layout: lesson
 title: Setting Up Your Development Environment
-date: 2024-10-08 12:00
+excerpt: Configure VS Code, Git, Rust, nvm, and GitHub SSH keys on Linux, macOS, or Windows to start contributing to Tari repositories.
+date: 2024-10-08T12:00:00Z
 author: Solivagant
 thumbnail: learn-the-tari-codebase.png
 lead: How to get your system setup to start working with Tari projects

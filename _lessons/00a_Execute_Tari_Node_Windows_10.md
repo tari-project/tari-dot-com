@@ -1,7 +1,8 @@
 ---
 layout: lesson
 title: How to run a Tari Node on Windows 10
-date: 2020-04-01 12:00
+excerpt: Step-by-step guide to downloading, verifying the SHA256 checksum, installing, and running a Tari base node on Windows 10.
+date: 2020-04-01T12:00:00Z
 author: Blue. Edited by Natasha Haripersad.
 thumbnail: learn-how-tari-works-2.png
 lead: Installing and running a Tari Node on Windows 10

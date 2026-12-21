@@ -1,7 +1,8 @@
 ---
 layout: lesson
 title: Working with Emoji Id
-date: 2020-04-22 12:00
+excerpt: Convert Ristretto public keys to and from Tari Emoji IDs and validate checksums against transcription errors with the tari_wallet crate.
+date: 2020-04-22T12:00:00Z
 author: Cayle Sharrock
 thumbnail: learn-emoji-id.png
 lead: Emoji Ids are a unique Tari feature we know you'll love

@@ -1,7 +1,8 @@
 ---
 layout: lesson
 title: Adding Tari to Your Exchange
-date: 2024-11-06 12:00
+excerpt: How to run a Minotari base node, configure hot view-only and cold spending wallets, monitor deposits over gRPC, and process exchange withdrawals.
+date: 2024-11-06T12:00:00Z
 author: stringhandler
 subtitle:
 class: subpage

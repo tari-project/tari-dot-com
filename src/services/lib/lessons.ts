@@ -3,6 +3,7 @@ export type Lesson = {
     title: string;
     subtitle?: string;
     lead?: string;
+    date?: string;
     content: string;
     order: number;
     excerpt?: string;

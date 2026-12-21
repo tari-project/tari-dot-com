@@ -1,7 +1,8 @@
 ---
 layout: lesson
 title: Signing a Message
-date: 2020-04-20 12:00
+excerpt: Interactive Rust tutorial on creating and verifying Ristretto Schnorr digital signatures with Blake256 challenges in tari_crypto.
+date: 2020-04-20T12:00:00Z
 author: Cayle Sharrock
 thumbnail: learn-signing-a-message.png
 lead: Let's sign a message with our private key 🔐

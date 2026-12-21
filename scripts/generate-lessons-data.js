@@ -62,6 +62,9 @@ const allLessons = lessonFiles.map((fileName, index) => {
         slug,
         content,
         title: data.title || slug,
+        subtitle: data.subtitle || undefined,
+        lead: data.lead || undefined,
+        date: data.date ? formatDate(data.date) : undefined,
         order: orderInList, // Use the position in the sorted array instead of the file prefix
         excerpt: data.excerpt || createExcerpt(content),
         thumbnail: data.thumbnail ? `/assets/lessons/img/${data.thumbnail}` : undefined,

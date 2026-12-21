@@ -1,7 +1,8 @@
 ---
 layout: lesson
 title: Tari Comms - An In-depth Introduction
-date: 2020-04-28 12:00
+excerpt: Deep dive into the tari_comms and tari_comms_dht networking crates covering TCP and Tor transports, Noise encryption, Yamux, and peer storage.
+date: 2020-04-28T12:00:00Z
 author: Stanley Bondi
 thumbnail: learn-how-tari-works.png
 lead: Tari Comms is the p2p networking crate that powers the Tari protocol
