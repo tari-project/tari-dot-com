@@ -8,6 +8,7 @@ import VideoSection from './sections/VideoSection/VideoSection';
 import EcosystemSection from './sections/EcosystemSection/EcosystemSection';
 import TariSection from './sections/TariSection/TariSection';
 import FAQSection from './sections/FAQSection/FAQSection';
+import NewsletterSection from '../../ui/NewsletterSection/NewsletterSection';
 import Modals from '../../ui/Modals/Modals';
 
 export default function HomePage() {
@@ -19,6 +20,7 @@ export default function HomePage() {
             <EcosystemSection />
             <TariSection />
             <FAQSection maxEntries={5} level={2} />
+            <NewsletterSection />
             <Modals />
         </Wrapper>
     );
