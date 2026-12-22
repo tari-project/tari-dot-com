@@ -42,6 +42,7 @@ export default function Footer() {
                                 <StyledLink href="https://explore.tari.com/" target="_blank">
                                     Block Explorer
                                 </StyledLink>
+                                <StyledLink href="/bridges">Bridges</StyledLink>
                                 <StyledLink href="/downloads">Downloads</StyledLink>
                             </Links>
                         </Column>

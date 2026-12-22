@@ -96,6 +96,11 @@ export default function SuperMenu() {
                                     <LinkText>Logos, colors and brand assets</LinkText>
                                 </LinkButton>
 
+                                <LinkButton as={Link} href="/bridges" onClick={handleLinkClick}>
+                                    <LinkTitle>Bridges</LinkTitle>
+                                    <LinkText>Learn about the officially supported bridges for wXTM and wTARI</LinkText>
+                                </LinkButton>
+
                                 <LinkButton
                                     as={Link}
                                     href="https://explore.tari.com/"
