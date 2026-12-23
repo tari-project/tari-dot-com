@@ -68,7 +68,7 @@
         "eslint-config-next": "16.4.6",
         "jsdom": "^31.0.1",
         "typescript": "^6.0.3",
-        "prettier": "^3.10.1",
+        "prettier": "^3.10.3",
         "vitest": "^5.1.2",
         "wrangler": "^4.167.0"
     }
