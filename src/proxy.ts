@@ -22,23 +22,7 @@ export async function proxy(request: NextRequest) {
 
     // Proxy /ootle/community-templates to the external app from the Worker.
     if (urlPath.startsWith('/ootle/community-templates')) {
-        const upstreamUrl = new URL(request.nextUrl.pathname + request.nextUrl.search, COMMUNITY_TEMPLATES_URL);
-
-        const proxyRequest = new Request(upstreamUrl.toString(), {
-            method: request.method,
-            headers: request.headers,
-            body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body,
-            redirect: 'follow',
-        });
-
-        const upstream = await fetch(proxyRequest);
-
-        // Preserve the upstream response metadata while streaming its body.
-        return new Response(upstream.body, {
-            status: upstream.status,
-            statusText: upstream.statusText,
-            headers: upstream.headers,
-        });
+        return NextResponse.redirect(COMMUNITY_TEMPLATES_URL, HTTP_PERMANENT_REDIRECT);
     }
 
     return NextResponse.next();
