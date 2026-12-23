@@ -20,6 +20,34 @@ export async function walletClientToSigner(walletClient: WalletClient): Promise<
     }
 }
 
+const MAX_INTL_FRACTION_DIGITS = 20;
+
+function clampIntlFractionDigits(digits: number): number {
+    if (!Number.isFinite(digits)) return 0;
+    return Math.min(MAX_INTL_FRACTION_DIGITS, Math.max(0, Math.trunc(digits)));
+}
+
+export function formatThresholdDecimal(threshold: number): string {
+    const raw = threshold.toString();
+    if (!/[eE]/.test(raw)) {
+        return raw;
+    }
+    const [mantissaPart, expPart] = raw.toLowerCase().split('e');
+    const sign = mantissaPart.startsWith('-') ? '-' : '';
+    const unsignedMantissa = mantissaPart.replace(/^[+-]/, '');
+    const [intDigits, fracDigits = ''] = unsignedMantissa.split('.');
+    const digits = intDigits + fracDigits;
+    const decimalPos = intDigits.length + Number(expPart);
+
+    if (decimalPos <= 0) {
+        return `${sign}0.${'0'.repeat(-decimalPos)}${digits}`;
+    }
+    if (decimalPos >= digits.length) {
+        return `${sign}${digits}${'0'.repeat(decimalPos - digits.length)}`;
+    }
+    return `${sign}${digits.slice(0, decimalPos)}.${digits.slice(decimalPos)}`;
+}
+
 export const formatNativeGasFee = (
     gasAmountWei: bigint | undefined,
     nativeDecimalsParam?: number,
@@ -34,9 +62,11 @@ export const formatNativeGasFee = (
         const numericValue = parseFloat(formatted);
         if (isNaN(numericValue)) return `${formatted} ${nativeSymbol}`;
 
+        const clampedMin = clampIntlFractionDigits(minFractionDigits);
+        const clampedMax = clampIntlFractionDigits(Math.max(clampedMin, 8));
         const formatter = new Intl.NumberFormat(undefined, {
-            minimumFractionDigits: minFractionDigits,
-            maximumFractionDigits: Math.max(minFractionDigits, 8),
+            minimumFractionDigits: clampedMin,
+            maximumFractionDigits: clampedMax,
         });
         return `${formatter.format(numericValue)} ${nativeSymbol}`;
     } catch {
@@ -47,17 +77,23 @@ export const formatNativeGasFee = (
 export const fetchTokenPriceUSD = async (tokenSymbol: string): Promise<number | undefined> => {
     if (tokenSymbol !== 'ETH') return undefined;
     return fetch('https://rwa.y.at/miner/exchange-prices/hourly?instruments=ETH-USD')
-        .then((response) => response.json())
+        .then((response) => {
+            if (response.ok === false) {
+                throw new Error(`Failed to fetch token price: ${response.status}`);
+            }
+            return response.json();
+        })
         .then((data: unknown) => {
             if (typeof data !== 'object' || data === null || !('ETH-USD' in data)) {
                 throw new Error('Invalid token price response');
             }
 
-            if (typeof data['ETH-USD'] !== 'number') {
+            const price = data['ETH-USD'];
+            if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) {
                 throw new Error('Invalid ETH-USD price');
             }
 
-            return data['ETH-USD'];
+            return price;
         })
         .catch((error) => {
             console.error('Error fetching token price:', error);
@@ -85,10 +121,12 @@ export const formatDisplayBalanceForSelectable = (
         locale = undefined,
     } = options || {};
 
+    const clampedZeroDigits = clampIntlFractionDigits(minimumFractionDigits);
+
     if (rawBalance === undefined) {
         const zeroFormatter = new Intl.NumberFormat(locale, {
-            minimumFractionDigits: minimumFractionDigits,
-            maximumFractionDigits: minimumFractionDigits,
+            minimumFractionDigits: clampedZeroDigits,
+            maximumFractionDigits: clampedZeroDigits,
             useGrouping: true,
         });
         return `${zeroFormatter.format(0)} ${symbol}`;
@@ -99,27 +137,19 @@ export const formatDisplayBalanceForSelectable = (
 
     if (isNaN(numericValue)) {
         const fallbackFormatter = new Intl.NumberFormat(locale, {
-            minimumFractionDigits: minimumFractionDigits,
-            maximumFractionDigits: minimumFractionDigits,
+            minimumFractionDigits: clampedZeroDigits,
+            maximumFractionDigits: clampedZeroDigits,
             useGrouping: true,
         });
         return `${fallbackFormatter.format(0)} ${symbol}`;
     }
 
     if (displayThresholdMinVal > 0 && numericValue > 0 && numericValue < displayThresholdMinVal) {
-        const thresholdStr = displayThresholdMinVal.toString();
-        const numFracDigitsInThreshold = thresholdStr.includes('.') ? thresholdStr.split('.')[1].length : 0;
-        let displayThresholdFormatted: string;
-        if (numFracDigitsInThreshold > 0) {
-            displayThresholdFormatted = `0.${'0'.repeat(numFracDigitsInThreshold - 1)}1`;
-        } else {
-            displayThresholdFormatted = displayThresholdMinVal.toString();
-        }
-        return `< ${displayThresholdFormatted} ${symbol}`;
+        return `< ${formatThresholdDecimal(displayThresholdMinVal)} ${symbol}`;
     }
 
-    const actualMaxFractionDigits = Math.min(maximumFractionDigits, decimals);
-    const actualMinFractionDigits = Math.min(minimumFractionDigits, actualMaxFractionDigits);
+    const actualMaxFractionDigits = clampIntlFractionDigits(Math.min(maximumFractionDigits, decimals));
+    const actualMinFractionDigits = clampIntlFractionDigits(Math.min(minimumFractionDigits, actualMaxFractionDigits));
 
     const formatter = new Intl.NumberFormat(locale, {
         minimumFractionDigits: actualMinFractionDigits,
@@ -152,21 +182,19 @@ export function formatAmountSmartly(
     const valueStr = amount.toExact();
     const valueNum = parseFloat(valueStr);
 
+    const safeFixedDecimals = Math.max(0, Math.trunc(fixedDecimalsForBig));
+    const safeSignificantDigits = Math.max(1, Math.trunc(significantDigitsForSmall));
+
     if (isNaN(valueNum)) return '';
-    if (valueNum === 0) return formatNumberWithCommas(amount.toFixed(fixedDecimalsForBig));
+    if (valueNum === 0) return formatNumberWithCommas(amount.toFixed(safeFixedDecimals));
 
     const absValueNum = Math.abs(valueNum);
 
-    if (absValueNum < displayThresholdMinVal) {
-        const displayThresholdStr = displayThresholdMinVal.toString();
-        const numFracDigitsInThreshold = displayThresholdStr.includes('.')
-            ? displayThresholdStr.split('.')[1].length
-            : 0;
-        if (numFracDigitsInThreshold > 0) return `< 0.${'0'.repeat(numFracDigitsInThreshold - 1)}1`;
-        return `< ${displayThresholdMinVal}`;
+    if (displayThresholdMinVal > 0 && absValueNum < displayThresholdMinVal) {
+        return `< ${formatThresholdDecimal(displayThresholdMinVal)}`;
     }
-    if (absValueNum >= bigNumberThreshold) return formatNumberWithCommas(amount.toFixed(fixedDecimalsForBig));
-    return formatNumberWithCommas(amount.toSignificant(significantDigitsForSmall));
+    if (absValueNum >= bigNumberThreshold) return formatNumberWithCommas(amount.toFixed(safeFixedDecimals));
+    return formatNumberWithCommas(amount.toSignificant(safeSignificantDigits));
 }
 
 export function encodePath(tokens: `0x${string}`[], fees: FeeAmount[]): `0x${string}` {
