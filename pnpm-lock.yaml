@@ -226,7 +226,7 @@ importers:
         specifier: ^1.4.4
         version: 1.4.4
       '@uniswap/v3-sdk':
-        specifier: ^3.31.4
+        specifier: ^3.31.11
         version: 3.31.11(hardhat@2.30.0(supports-color@8.1.1)(typescript@6.0.3))
       '@walletconnect/ethereum-provider':
         specifier: ^2.26.2
