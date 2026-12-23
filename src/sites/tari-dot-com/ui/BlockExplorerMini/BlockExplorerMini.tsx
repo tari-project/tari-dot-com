@@ -43,6 +43,8 @@ export default function BlockExplorerMini() {
             }));
         };
 
+        let solveTimeout: ReturnType<typeof setTimeout> | undefined;
+
         if (data && data.length > 0) {
             if (isFirstRender.current) {
                 setStickyEntry(updateStickyEntry(false));
@@ -50,7 +52,7 @@ export default function BlockExplorerMini() {
                 isFirstRender.current = false;
             } else {
                 setStickyEntry(updateStickyEntry(true));
-                setTimeout(() => {
+                solveTimeout = setTimeout(() => {
                     setStickyEntry((prev) => (prev ? { ...prev, isSolved: false } : null));
                     setScrollList(updateScrollList());
                 }, 4000);
@@ -63,7 +65,12 @@ export default function BlockExplorerMini() {
             }
         }, 30000);
 
-        return () => clearInterval(interval);
+        return () => {
+            clearInterval(interval);
+            if (solveTimeout !== undefined) {
+                clearTimeout(solveTimeout);
+            }
+        };
     }, [data]);
 
     if (isLoading) {
