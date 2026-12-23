@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { OptionsWrapper } from './styles';
 import DropDown from '@/ui-shared/components/DropDown/DropDown';
 import DownloadButton from '@/ui-shared/components/DownloadButton/DownloadButton';
@@ -8,41 +8,40 @@ import { Network, MacArch, WindowsArch, LinuxArch, Os } from '@/ui-shared/types/
 import { networkOptions, architectureOptions } from '@/ui-shared/hooks/useSetDownloads';
 import { useDownloadStore } from '@/services/stores/useDownloadStore';
 import { useDownloads } from '@/services/api/useDownloads';
+import { getSafeExternalUrl } from '@/services/api/useDownloadUniverse';
 import { getLatestDownload } from '@/sites/tari-dot-com/utils/organizeDownloads';
 
 function DownloadSelector() {
-    const [isDisabled, setIsDisabled] = useState(false);
-    const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
     const downloadOptions = useDownloadStore((state) => state.downloadOptions);
     const setDownloadOptions = useDownloadStore((state) => state.setDownloadOptions);
     const { data } = useDownloads();
 
-    const latestDownloads = getLatestDownload(data?.organizedDownloads || { linux: [], osx: [], windows: [] });
+    const latestDownloads = useMemo(
+        () => getLatestDownload(data?.organizedDownloads || { linux: [], osx: [], windows: [] }),
+        [data?.organizedDownloads],
+    );
 
-    useEffect(() => {
+    const downloadUrl = useMemo(() => {
         const { os, network, architecture } = downloadOptions;
+        const key = `${network}-${architecture}`;
         let latestDownload = null;
 
         if (os === Os.Linux) {
-            latestDownload = latestDownloads.linux[`${network}-${architecture}`];
+            latestDownload = latestDownloads.linux[key];
         } else if (os === Os.Mac) {
-            latestDownload = latestDownloads.osx[`${network}-${architecture}`];
+            latestDownload = latestDownloads.osx[key];
         } else if (os === Os.Windows) {
-            latestDownload = latestDownloads.windows[`${network}-${architecture}`];
+            latestDownload = latestDownloads.windows[key];
         }
 
-        if (latestDownload) {
-            setIsDisabled(false);
-            setDownloadUrl(latestDownload.url);
-        } else {
-            setIsDisabled(true);
-            setDownloadUrl(null);
-        }
+        return getSafeExternalUrl(latestDownload?.url);
     }, [downloadOptions, latestDownloads]);
+
+    const isDisabled = !downloadUrl;
 
     const handleDownload = () => {
         if (downloadUrl) {
-            window.open(downloadUrl, '_blank');
+            window.open(downloadUrl, '_blank', 'noopener,noreferrer');
         } else {
             console.error('No download available for this OS, network, and architecture');
         }

@@ -5,14 +5,31 @@ import { useUIStore } from '@/stores/useUiStore';
 import { API_ENDPOINTS } from '@/config/api';
 import type { Exchange } from '@/sites/exchange/types/exchange';
 
-export const getPlatform = () => {
+const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
+
+export const getSafeExternalUrl = (rawUrl?: string | null): string | null => {
+    if (typeof rawUrl !== 'string') return null;
+    const trimmed = rawUrl.trim();
+    if (!trimmed || CONTROL_CHAR_RE.test(trimmed)) return null;
+    try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+            return null;
+        }
+        return parsed.toString();
+    } catch {
+        return null;
+    }
+};
+
+export const getPlatform = (): DownloadPlatform => {
     const userAgent = typeof window !== 'undefined' ? window.navigator.userAgent : '';
 
     if (/Mac/i.test(userAgent)) {
         return 'macos';
     } else if (/Windows/i.test(userAgent)) {
         return 'windows';
-    } else if (/Linux/i.test(userAgent)) {
+    } else if (!/Android/i.test(userAgent) && /Linux/i.test(userAgent)) {
         return 'linux';
     } else {
         return 'macos';
@@ -45,11 +62,14 @@ export const useDownloadUniverse = (exchange?: Exchange) => {
 
             sendGTMEvent({ event: 'download_button_clicked', platform: platform, exchange: exchange?.name });
             if (exchange) {
-                if (platform === 'macos' && macLink) {
-                    window.open(macLink, '_blank');
+                const safeMacLink = platform === 'macos' ? getSafeExternalUrl(macLink) : null;
+                if (safeMacLink) {
+                    window.open(safeMacLink, '_blank', 'noopener,noreferrer');
                     return;
-                } else if (platform === 'windows' && winLink) {
-                    window.open(winLink, '_blank');
+                }
+                const safeWinLink = platform === 'windows' ? getSafeExternalUrl(winLink) : null;
+                if (safeWinLink) {
+                    window.open(safeWinLink, '_blank', 'noopener,noreferrer');
                     return;
                 }
             }
@@ -70,7 +90,7 @@ export const useDownloadUniverse = (exchange?: Exchange) => {
             } catch (error) {
                 console.error('Download failed:', error);
                 // Fallback to original method
-                window.open(formattedUrl.toString(), '_blank');
+                window.open(formattedUrl.toString(), '_blank', 'noopener,noreferrer');
             }
         },
         [exchange, setIsLinux],
