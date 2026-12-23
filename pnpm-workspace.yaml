@@ -9,3 +9,18 @@ allowBuilds:
 minimumReleaseAge: 10080 # 7 days
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 43200 # 30 days
+# This allows us to install patched versions of transitive dependencies without changing our dependencies declaration.
+# It does not allow us to bypass the above policies.
+overrides:
+  cookie@<0.7.0: ^0.7.0
+  diff@>=6.0.0 <8.0.3: ^8.0.3
+  es-toolkit@>=1.26.0 <1.53.1: ^1.53.1
+  glob@>=9.0.0 <13.0.7: ^14.0.0
+  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.4.0 <=11.0.7: ^11.0.8
+  semver@>=7.0.0 <7.8.6: ^7.8.6
+  serialize-javascript@<7.1.3: ^7.1.3
+  terser@>=5.0.0 <5.51.3: ^5.51.3
+  tmp@<0.2.6: ^0.2.6
+  ws@>=8.0.0 <8.23.0: ^8.23.0
+  zod@<4.6.6: ^4.6.6
