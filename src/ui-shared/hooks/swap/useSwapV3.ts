@@ -280,7 +280,7 @@ export const useUniswapV3Interactions = () => {
                 return null;
             }
 
-            const amountInBigInt = BigInt(amountInRaw.toString());
+            const amountInBigInt = BigInt((tradeDetails.maximumInputAmount?.quotient ?? amountInRaw).toString());
 
             try {
                 if (!inputCurrency.isNative) {
