@@ -65,6 +65,10 @@ export default function MobileNavigation() {
                             Brand Guidelines
                         </NavLink>
 
+                        <NavLink as={Link} href="/bridges" onClick={handleLinkClick}>
+                            Bridge Info
+                        </NavLink>
+
                         <NavLink as={Link} href="/downloads" onClick={handleLinkClick}>
                             Downloads
                         </NavLink>
