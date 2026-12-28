@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
-import { proxy } from './proxy';
+import { matchesPathPrefix, proxy } from './proxy';
 
 function callProxy(path: string) {
     return proxy(new NextRequest(new URL(path, 'https://tari.com')));
@@ -33,5 +33,16 @@ describe('proxy redirects', () => {
 
         expect(res.status).toBe(308);
         expect(res.headers.get('location')).toBe('https://tari.com/downloads');
+    });
+});
+
+describe('matchesPathPrefix', () => {
+    it('matches exact prefix or slash-delimited subpaths only', () => {
+        expect(matchesPathPrefix('/ootle/community-templates', '/ootle/community-templates')).toBe(true);
+        expect(matchesPathPrefix('/ootle/community-templates/api/templates', '/ootle/community-templates')).toBe(true);
+        expect(matchesPathPrefix('/ootle/community-templates-evil', '/ootle/community-templates')).toBe(false);
+        expect(matchesPathPrefix('/veera', '/veera')).toBe(true);
+        expect(matchesPathPrefix('/veera/promo', '/veera')).toBe(true);
+        expect(matchesPathPrefix('/veerax', '/veera')).toBe(false);
     });
 });
