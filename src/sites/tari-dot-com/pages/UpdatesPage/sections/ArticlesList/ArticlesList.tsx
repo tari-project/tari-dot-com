@@ -1,6 +1,7 @@
 import { Holder, Wrapper, PageTitle } from './styles';
 import Pagination from './components/Pagination/Pagination';
 import ArticleEntry from './components/ArticleEntry/ArticleEntry';
+import NewsletterSection from '@/sites/tari-dot-com/ui/NewsletterSection/NewsletterSection';
 import { Update } from '@/services/lib/updates';
 
 interface ArticlesListProps {
@@ -26,6 +27,8 @@ export default function ArticlesList({ posts, pagination }: ArticlesListProps) {
                 {pagination && pagination.totalPages > 1 && (
                     <Pagination currentPage={pagination.currentPage} totalPages={pagination.totalPages} />
                 )}
+
+                <NewsletterSection variant="embedded" />
             </Holder>
         </Wrapper>
     );
