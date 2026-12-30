@@ -17,6 +17,7 @@ export interface V3TradeDetails {
 
     // Simplified details for UI:
     minimumReceived?: CurrencyAmount<Token | NativeCurrency> | null;
+    maximumInputAmount?: CurrencyAmount<Token | NativeCurrency> | null;
     executionPrice?: Price<Token | NativeCurrency, Token | NativeCurrency> | null;
     priceImpactPercent?: string | null; // Harder to calculate accurately with QuoterV2 alone
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

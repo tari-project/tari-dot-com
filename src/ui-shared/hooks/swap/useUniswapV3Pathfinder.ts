@@ -2,7 +2,7 @@
 import { Token, WETH9, CurrencyAmount, NativeCurrency, Price, Percent } from '@uniswap/sdk-core';
 import { FeeAmount } from '@uniswap/v3-sdk';
 import { usePublicClient } from 'wagmi';
-import { PublicClient as ViemPublicClient, zeroAddress, encodeFunctionData, encodePacked } from 'viem';
+import { PublicClient as ViemPublicClient, zeroAddress } from 'viem';
 import { useCallback, useMemo } from 'react';
 import JSBI from 'jsbi';
 
@@ -13,10 +13,12 @@ import {
     uniswapV3FactoryAbi,
     USDT_SDK_TOKEN,
     XTM_SDK_TOKEN,
+    DEADLINE_MINUTES,
     SLIPPAGE_TOLERANCE_PERCENT,
     V3_SWAP_ROUTER_ADDRESS as SWAP_ROUTER_ADDRESSES,
     swapRouter02AbiJson,
 } from './lib/constants';
+import { buildSwapRouter02Calldata, isAbortError } from './lib/swapCalldata';
 import { V3TradeDetails, SwapField, TradeLeg } from './lib/types';
 
 interface UseUniswapV3PathfinderArgs {
@@ -144,7 +146,7 @@ export const useUniswapV3Pathfinder = ({
                     }
                 }
             } catch (e) {
-                if (e instanceof Error && e.message.includes('aborted')) throw e;
+                if (isAbortError(e)) throw e;
                 // Non-abort errors are caught and return null
             }
             return null;
@@ -167,6 +169,14 @@ export const useUniswapV3Pathfinder = ({
             poolAddress: `0x${string}`;
         } | null> => {
             const feeTiersToTry = [FeeAmount.LOW, FeeAmount.MEDIUM, FeeAmount.LOWEST, FeeAmount.HIGH];
+            let bestQuote: {
+                outputAmount?: CurrencyAmount<Token>;
+                inputAmount?: CurrencyAmount<Token>;
+                fee: FeeAmount;
+                gasEstimate: bigint;
+                poolAddress: `0x${string}`;
+            } | null = null;
+
             for (const fee of feeTiersToTry) {
                 if (signal?.aborted) throw new Error('Aborted');
                 const result = await quoteSingleLegWithSpecificFee(
@@ -177,11 +187,23 @@ export const useUniswapV3Pathfinder = ({
                     isExactInputLeg,
                     signal,
                 );
-                if (result) {
-                    return { ...result, fee };
+                if (!result) continue;
+
+                if (isExactInputLeg) {
+                    if (
+                        result.outputAmount &&
+                        (!bestQuote?.outputAmount || result.outputAmount.greaterThan(bestQuote.outputAmount))
+                    ) {
+                        bestQuote = { ...result, fee };
+                    }
+                } else if (
+                    result.inputAmount &&
+                    (!bestQuote?.inputAmount || result.inputAmount.lessThan(bestQuote.inputAmount))
+                ) {
+                    bestQuote = { ...result, fee };
                 }
             }
-            return null;
+            return bestQuote;
         },
         [quoteSingleLegWithSpecificFee],
     );
@@ -357,11 +379,17 @@ export const useUniswapV3Pathfinder = ({
                     finalDisplayOutputAmount.quotient,
                 );
                 const slippageAdjustedPercent = ONE_HUNDRED_PERCENT.subtract(SLIPPAGE_TOLERANCE_PERCENT);
+                const maxInputSlippagePercent = ONE_HUNDRED_PERCENT.add(SLIPPAGE_TOLERANCE_PERCENT);
 
                 // minimumReceived is the minimum amount of actualTradeOutputToken (e.g. ETH)
                 // It's derived from bestCalculatedOutputAmount (WETH) after slippage
                 const minimumReceivedRaw = bestCalculatedOutputAmount.multiply(slippageAdjustedPercent).quotient;
                 const minimumReceived = CurrencyAmount.fromRawAmount(actualTradeOutputToken, minimumReceivedRaw); // This is correct for display and for unwrapWETH9's amountMinimum
+
+                const maximumInputRaw = isExactInputTrade
+                    ? bestCalculatedInputAmount.quotient
+                    : bestCalculatedInputAmount.multiply(maxInputSlippagePercent).quotient;
+                const maximumInputAmount = CurrencyAmount.fromRawAmount(actualTradeInputToken, maximumInputRaw);
 
                 const slippagePercentValue =
                     (JSBI.toNumber(SLIPPAGE_TOLERANCE_PERCENT.numerator) * 100) /
@@ -372,155 +400,28 @@ export const useUniswapV3Pathfinder = ({
                 let transactionData: `0x${string}` | undefined;
                 let valueToSend: bigint = 0n;
 
-                if (swapRouterAddress && publicClient && swapRouter02AbiJson) {
+                if (swapRouterAddress && publicClient && swapRouter02AbiJson && userAccountAddress) {
                     try {
-                        const deadline = BigInt(Math.floor(Date.now() / 1000) + 60 * 20); // 20 minutes
-                        const finalUserRecipient = userAccountAddress || zeroAddress; // Final recipient of ETH or Token
+                        const deadline = BigInt(Math.floor(Date.now() / 1000) + 60 * DEADLINE_MINUTES);
+                        const builtCalldata = buildSwapRouter02Calldata({
+                            path: bestTradePath,
+                            isExactInput: isExactInputTrade,
+                            isInputNative: actualTradeInputToken.isNative,
+                            isOutputNative: actualTradeOutputToken.isNative,
+                            swapRouterAddress,
+                            userAccountAddress,
+                            deadline,
+                            amountIn: BigInt(bestCalculatedInputAmount.quotient.toString()),
+                            amountOut: BigInt(bestCalculatedOutputAmount.quotient.toString()),
+                            amountOutMinimum: BigInt(minimumReceived.quotient.toString()),
+                            amountInMaximum: BigInt(maximumInputAmount.quotient.toString()),
+                        });
 
-                        const commands: `0x${string}`[] = [];
-                        let swapCallData: `0x${string}` | undefined;
-
-                        if (actualTradeInputToken.isNative) {
-                            valueToSend = BigInt(bestCalculatedInputAmount.quotient.toString());
-                        }
-
-                        // Determine recipient for the swap operation
-                        // If output is native ETH, router receives WETH to unwrap it. Otherwise, final user receives token.
-                        const swapRecipient = actualTradeOutputToken.isNative ? swapRouterAddress : finalUserRecipient;
-
-                        if (bestTradePath.length === 1) {
-                            const leg = bestTradePath[0];
-                            if (isExactInputTrade) {
-                                swapCallData = encodeFunctionData({
-                                    abi: swapRouter02AbiJson,
-                                    functionName: 'exactInputSingle',
-                                    args: [
-                                        {
-                                            tokenIn: leg?.tokenIn?.address as `0x${string}`,
-                                            tokenOut: leg?.tokenOut?.address as `0x${string}`,
-                                            fee: leg.fee,
-                                            recipient: swapRecipient,
-                                            deadline,
-                                            amountIn: bestCalculatedInputAmount.quotient,
-                                            amountOutMinimum: minimumReceived.quotient, // This is min amount of finalLogicToken (WETH)
-                                            sqrtPriceLimitX96: 0n,
-                                        },
-                                    ],
-                                });
-                            } else {
-                                swapCallData = encodeFunctionData({
-                                    abi: swapRouter02AbiJson,
-                                    functionName: 'exactOutputSingle',
-                                    args: [
-                                        {
-                                            tokenIn: leg.tokenIn.address as `0x${string}`,
-                                            tokenOut: leg.tokenOut.address as `0x${string}`,
-                                            fee: leg.fee,
-                                            recipient: swapRecipient,
-                                            deadline,
-                                            amountOut: bestCalculatedOutputAmount.quotient, // This is exact amount of finalLogicToken (WETH)
-                                            amountInMaximum: bestCalculatedInputAmount.quotient,
-                                            sqrtPriceLimitX96: 0n,
-                                        },
-                                    ],
-                                });
-                            }
-                        } else {
-                            const pathTokens: `0x${string}`[] = [bestTradePath[0].tokenIn.address as `0x${string}`];
-                            const pathFees: number[] = [];
-                            bestTradePath.forEach((leg) => {
-                                pathTokens.push(leg.tokenOut.address as `0x${string}`);
-                                pathFees.push(leg.fee);
-                            });
-
-                            const types: string[] = ['address'];
-                            const pathComponents: any[] = [pathTokens[0]];
-                            for (let i = 0; i < pathFees.length; i++) {
-                                types.push('uint24');
-                                types.push('address');
-                                pathComponents.push(pathFees[i]);
-                                pathComponents.push(pathTokens[i + 1]);
-                            }
-                            const encodedPath = encodePacked(types, pathComponents);
-
-                            if (isExactInputTrade) {
-                                swapCallData = encodeFunctionData({
-                                    abi: swapRouter02AbiJson,
-                                    functionName: 'exactInput',
-                                    args: [
-                                        {
-                                            path: encodedPath,
-                                            recipient: swapRecipient,
-                                            deadline,
-                                            amountIn: bestCalculatedInputAmount.quotient,
-                                            amountOutMinimum: minimumReceived.quotient, // Min amount of finalLogicToken (WETH)
-                                        },
-                                    ],
-                                });
-                            } else {
-                                swapCallData = encodeFunctionData({
-                                    abi: swapRouter02AbiJson,
-                                    functionName: 'exactOutput',
-                                    args: [
-                                        {
-                                            path: encodedPath,
-                                            recipient: swapRecipient,
-                                            deadline,
-                                            amountOut: bestCalculatedOutputAmount.quotient, // Exact amount of finalLogicToken (WETH)
-                                            amountInMaximum: bestCalculatedInputAmount.quotient,
-                                        },
-                                    ],
-                                });
-                            }
-                        }
-
-                        if (swapCallData) {
-                            commands.push(swapCallData);
-                        }
-
-                        if (actualTradeOutputToken.isNative && commands.length > 0) {
-                            if (!userAccountAddress) {
-                                console.warn(
-                                    'User address not provided for native ETH output, cannot generate unwrapWETH9 call.',
-                                );
-                                // Potentially throw error or handle as WETH output
-                            } else {
-                                // Amount for unwrapWETH9 is the amount of WETH expected
-                                const amountToUnwrap = isExactInputTrade
-                                    ? minimumReceived.quotient
-                                    : bestCalculatedOutputAmount.quotient;
-                                const unwrapCallData = encodeFunctionData({
-                                    abi: swapRouter02AbiJson,
-                                    functionName: 'unwrapWETH9',
-                                    args: [amountToUnwrap, finalUserRecipient], // amountMinimum (of WETH), recipient (of ETH)
-                                });
-                                commands.push(unwrapCallData);
-                            }
-                        }
-
-                        // If input was native ETH and we are doing a multicall,
-                        // some routers might require an explicit refundETH if not all msg.value was used by the first payable command.
-                        // However, standard routers usually handle this. If issues, add:
-                        // if (actualTradeInputToken.isNative && commands.length > 1) {
-                        //   commands.push(encodeFunctionData({ abi: swapRouter02AbiJson, functionName: 'refundETH' }));
-                        // }
-
-                        if (commands.length === 0) {
-                            throw new Error('No transaction commands generated.');
-                        } else if (commands.length === 1) {
-                            transactionData = commands[0];
-                        } else {
-                            transactionData = encodeFunctionData({
-                                abi: swapRouter02AbiJson,
-                                functionName: 'multicall',
-                                args: [commands],
-                            });
-                        }
-
-                        if (transactionData) {
-                            const estimationAccount = userAccountAddress || zeroAddress; // For estimation, zeroAddress is fallback
+                        if (builtCalldata) {
+                            transactionData = builtCalldata.data;
+                            valueToSend = builtCalldata.value;
                             simulatedGasEstimate = await publicClient.estimateGas({
-                                account: estimationAccount,
+                                account: userAccountAddress,
                                 to: swapRouterAddress,
                                 data: transactionData,
                                 value: valueToSend,
@@ -543,6 +444,7 @@ export const useUniswapV3Pathfinder = ({
                     inputAmount: finalDisplayInputAmount,
                     outputAmount: finalDisplayOutputAmount,
                     minimumReceived,
+                    maximumInputAmount,
                     executionPrice: executionPriceForDisplay,
                     priceImpactPercent: null,
                     estimatedGasFeeNative: finalEstimatedGasFeeNativeStr,
@@ -555,7 +457,7 @@ export const useUniswapV3Pathfinder = ({
                 };
                 return { tradeDetails, error: null, isLoading: false };
             } catch (e: any) {
-                if (e instanceof Error && e.message.includes('Aborted')) {
+                if (isAbortError(e)) {
                     return { ...emptyPathfinderReturn, isLoading: false, error: '' };
                 }
                 console.error('Error in getBestTradeForAmount:', e);
