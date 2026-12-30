@@ -109,24 +109,36 @@ export type IframeMessage =
     | SetFullscreenMessage
     | SwapHeightChangeMessage;
 
-// Post a message to the parent window
+// Post a message to the parent window when embedded in an iframe
 export function postToParentIframe(message: IframeMessage, targetOrigin: string = '*') {
-    if (window.parent) {
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
         console.info('Posting message to parent:', message);
         window.parent.postMessage(message, targetOrigin);
     }
 }
 
-// Hook to listen for messages from the parent window
-export function useIframeMessage(onMessage: (event: MessageEvent) => void) {
+// Hook to listen for structured messages from the embedding parent window
+export function useIframeMessage(onMessage: (event: MessageEvent) => void, allowedOrigins?: readonly string[]) {
     useEffect(() => {
         function handleMessage(event: MessageEvent) {
-            // Optionally, add origin checks here for security
+            if (window.parent === window || event.source !== window.parent) {
+                return;
+            }
+            if (allowedOrigins && allowedOrigins.length > 0 && !allowedOrigins.includes(event.origin)) {
+                return;
+            }
+            if (
+                !event.data ||
+                typeof event.data !== 'object' ||
+                typeof (event.data as { type?: unknown }).type !== 'string'
+            ) {
+                return;
+            }
             onMessage(event);
         }
         window.addEventListener('message', handleMessage);
         return () => {
             window.removeEventListener('message', handleMessage);
         };
-    }, [onMessage]);
+    }, [onMessage, allowedOrigins]);
 }

@@ -184,13 +184,14 @@ export const Swap = memo(function Swap() {
     };
 
     useIframeMessage((event) => {
+        if (!event.data || typeof event.data !== 'object') return;
         switch (event.data.type) {
             case 'EXECUTE_SWAP':
                 console.info('EXECUTE_SWAP', event.data);
                 handleConfirm({ onApproveRequest, onApproveSuccess, onFailure, onSuccess });
                 break;
             case 'SET_THEME':
-                if (!event.data.payload.theme) return;
+                if (!event.data.payload?.theme) return;
                 setTheme(event.data.payload.theme);
                 break;
             case 'ADD_XTM_TO_WALLET':
