@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useBalance, useReadContract } from 'wagmi';
 import { Ether, NativeCurrency, Token } from '@uniswap/sdk-core';
 import { erc20Abi, formatUnits } from 'viem';
@@ -34,6 +34,7 @@ export function useTokenDisplayInfo({
 }: UseTokenDisplayInfoProps) {
     const [tokenPrice, setTokenPrice] = useState<number | undefined>();
     const [isFetchingPrice, setIsFetchingPrice] = useState<boolean>(false);
+    const latestPriceReqIdRef = useRef(0);
     const definition = uiTokenDefinition || fallbackDefinition;
     const isNative = definition?.isNative ?? true;
     const tokenAddress = definition && 'address' in definition ? (definition.address as `0x${string}`) : undefined;
@@ -67,40 +68,53 @@ export function useTokenDisplayInfo({
 
         return {
             value: tokenBalance,
-            decimals: definition?.decimals || 18,
+            decimals: definition?.decimals ?? 18,
             symbol: definition?.symbol || '',
         };
     }, [definition?.decimals, definition?.symbol, isNative, nativeBalanceData, tokenBalance]);
 
+    const activeSymbol = definition?.symbol;
+
     const fetchPrice = useCallback(async () => {
-        if (uiTokenDefinition?.symbol && chainId) {
+        const reqId = ++latestPriceReqIdRef.current;
+        if (activeSymbol && chainId) {
             setIsFetchingPrice(true);
             try {
-                const price = await fetchTokenPriceUSD(uiTokenDefinition.symbol);
-                setTokenPrice(price);
+                const price = await fetchTokenPriceUSD(activeSymbol);
+                if (reqId === latestPriceReqIdRef.current) {
+                    setTokenPrice(price);
+                }
             } catch (error) {
                 console.error('Failed to fetch token price:', error);
-                setTokenPrice(undefined); // Or handle error state
+                if (reqId === latestPriceReqIdRef.current) {
+                    setTokenPrice(undefined);
+                }
             } finally {
-                setIsFetchingPrice(false);
+                if (reqId === latestPriceReqIdRef.current) {
+                    setIsFetchingPrice(false);
+                }
             }
         } else {
             setTokenPrice(undefined);
+            setIsFetchingPrice(false);
         }
-    }, [uiTokenDefinition, chainId]);
+    }, [activeSymbol, chainId]);
 
     useEffect(() => {
         fetchPrice();
+        return () => {
+            latestPriceReqIdRef.current += 1;
+        };
     }, [fetchPrice]);
 
     const tokenDisplayInfo = useMemo((): SelectableTokenInfo | undefined => {
         if (!chainId) return undefined; // Guard against undefined chainId for fallback
 
-        const def = uiTokenDefinition;
+        const def = definition;
         const balData = rawBalanceData;
 
         // Determine decimals: prefer definition, then balance data, then default
-        const decimals = def?.decimals || balData?.decimals || 18;
+        const decimals = def?.decimals ?? balData?.decimals ?? 18;
 
         const displaySymbol =
             def?.symbol ||
@@ -118,7 +132,6 @@ export function useTokenDisplayInfo({
 
         const effectiveDefinition =
             def ||
-            fallbackDefinition ||
             (chainId ? Ether.onChain(chainId) : undefined) ||
             XTM_SDK_TOKEN[chainId as keyof typeof XTM_SDK_TOKEN];
 
@@ -128,7 +141,7 @@ export function useTokenDisplayInfo({
                 def?.symbol ||
                 ((fallbackDefinition && 'name' in fallbackDefinition ? fallbackDefinition.name : 'Token') as string),
             symbol: displaySymbol.toUpperCase() as TokenSymbol,
-            address: def?.isNative ? null : (def?.address as `0x${string}`) || null,
+            address: def?.isNative ? null : def && 'address' in def ? (def.address as `0x${string}`) : null,
             iconSymbol: def?.symbol?.toLowerCase() || '',
             definition: effectiveDefinition as Token | NativeCurrency,
             balance,
@@ -137,7 +150,7 @@ export function useTokenDisplayInfo({
             pricePerTokenUSD: tokenPrice,
             usdValue: usdValStr,
         };
-    }, [rawBalanceData, uiTokenDefinition, chainId, tokenPrice, fallbackDefinition]);
+    }, [rawBalanceData, definition, chainId, tokenPrice, fallbackDefinition]);
 
     const refetch = useCallback(async () => {
         const pricePromise = fetchPrice(); // Re-trigger price fetch

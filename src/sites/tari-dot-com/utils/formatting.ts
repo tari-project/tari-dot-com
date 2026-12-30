@@ -1,7 +1,34 @@
+const EXPLICIT_TIMEZONE_RE = /(?:Z|[+-]\d{2}:?\d{2}|\b(?:UTC|GMT)\b)\s*$/i;
+const NUMERIC_EPOCH_RE = /^\d+$/;
+
+export const parseBlockTimestampMs = (timestamp: string | number): number | null => {
+    if (typeof timestamp === 'number') {
+        if (!Number.isFinite(timestamp) || timestamp < 0) return null;
+        return timestamp < 1e12 ? timestamp * 1000 : timestamp;
+    }
+    const trimmed = timestamp.trim();
+    if (!trimmed) return null;
+
+    if (NUMERIC_EPOCH_RE.test(trimmed)) {
+        const numeric = Number(trimmed);
+        if (!Number.isFinite(numeric)) return null;
+        return trimmed.length <= 10 ? numeric * 1000 : numeric;
+    }
+
+    const candidate = EXPLICIT_TIMEZONE_RE.test(trimmed) ? trimmed : `${trimmed} UTC`;
+    let parsed = Date.parse(candidate);
+    if (!Number.isFinite(parsed) && !EXPLICIT_TIMEZONE_RE.test(trimmed)) {
+        parsed = Date.parse(`${trimmed.replace(' ', 'T')}Z`);
+    }
+    return Number.isFinite(parsed) ? parsed : null;
+};
+
 export const timeAgo = (timestamp: string): string => {
-    const now = Date.now();
-    const timeInMilliseconds = new Date(timestamp + ' UTC').getTime();
-    const difference = now - timeInMilliseconds;
+    const timeInMilliseconds = parseBlockTimestampMs(timestamp);
+    if (timeInMilliseconds === null) {
+        return '0 sec';
+    }
+    const difference = Math.max(0, Date.now() - timeInMilliseconds);
 
     const seconds = Math.floor(difference / 1000);
     const minutes = Math.floor(seconds / 60);
