@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
     ethers,
     Signer as EthersSigner,
@@ -16,6 +15,27 @@ export enum TransactionState {
     Timeout = 'Timeout',
 }
 
+function getErrorCode(err: unknown): string | number | undefined {
+    if (typeof err !== 'object' || err === null) {
+        return undefined;
+    }
+    const record = err as Record<string, unknown>;
+    if (typeof record.code === 'string' || typeof record.code === 'number') {
+        return record.code;
+    }
+    const info = record.info;
+    if (typeof info === 'object' && info !== null) {
+        const innerErr = (info as Record<string, unknown>).error;
+        if (typeof innerErr === 'object' && innerErr !== null) {
+            const innerCode = (innerErr as Record<string, unknown>).code;
+            if (typeof innerCode === 'string' || typeof innerCode === 'number') {
+                return innerCode;
+            }
+        }
+    }
+    return undefined;
+}
+
 export async function sendTransactionWithWagmiSigner(
     signer: EthersSigner,
     transactionRequest: EthersTransactionRequest,
@@ -30,19 +50,26 @@ export async function sendTransactionWithWagmiSigner(
         return { state: TransactionState.Failed };
     }
 
-    if (transactionRequest.value) {
+    const requestToSend: EthersTransactionRequest = { ...transactionRequest };
+
+    if (requestToSend.value !== undefined && requestToSend.value !== null) {
         try {
-            transactionRequest.value = ethers.toBigInt(transactionRequest.value.toString());
+            const normalizedValue = ethers.toBigInt(requestToSend.value.toString());
+            if (normalizedValue < 0n) {
+                console.error('Negative transaction value:', requestToSend.value);
+                return { state: TransactionState.Failed };
+            }
+            requestToSend.value = normalizedValue;
         } catch (e) {
-            console.error('Invalid transaction value:', transactionRequest.value, e);
+            console.error('Invalid transaction value:', requestToSend.value, e);
             return { state: TransactionState.Failed };
         }
     }
 
     try {
         console.info('Sending transaction with ether');
-        console.info('Transaction request:', transactionRequest);
-        const txRes = await signer.sendTransaction(transactionRequest);
+        console.info('Transaction request:', requestToSend);
+        const txRes = await signer.sendTransaction(requestToSend);
         console.info('Transaction sent with ether, awaiting confirmation');
 
         // Wait for 2 confirmations with a 5-minute timeout
@@ -52,7 +79,12 @@ export async function sendTransactionWithWagmiSigner(
         if (receipt) {
             const effectiveGasPrice = receipt.gasPrice;
             let actualFeeWei: bigint | undefined;
-            if (receipt.gasUsed && effectiveGasPrice) {
+            if (
+                receipt.gasUsed !== null &&
+                receipt.gasUsed !== undefined &&
+                effectiveGasPrice !== null &&
+                effectiveGasPrice !== undefined
+            ) {
                 actualFeeWei = receipt.gasUsed * effectiveGasPrice;
                 console.info(`Actual Fee Paid: ${actualFeeWei.toString()} Wei`);
             }
@@ -70,10 +102,15 @@ export async function sendTransactionWithWagmiSigner(
             console.error('Transaction receipt was null after waiting.');
             return { state: TransactionState.Failed, response: txRes };
         }
-    } catch (e: any) {
-        if (e.code === 'TIMEOUT') {
+    } catch (e: unknown) {
+        const code = getErrorCode(e);
+        if (code === 'TIMEOUT') {
             console.error('Transaction timed out.', e);
             return { state: TransactionState.Timeout };
+        }
+        if (code === 'ACTION_REJECTED' || code === 4001) {
+            console.info('Transaction rejected by user.');
+            return { state: TransactionState.Rejected };
         }
         console.error(`Transaction submission or mining error:`, e);
         return { state: TransactionState.Failed };

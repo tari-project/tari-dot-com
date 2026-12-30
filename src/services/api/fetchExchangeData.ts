@@ -3,11 +3,12 @@ import logoSquare from '@/sites/exchange/pages/ExchangePage/images/TariBank/logo
 import type { Exchange } from '@/sites/exchange/types/exchange';
 
 export async function fetchExchangeData(exchangeId: string, password?: string): Promise<Exchange> {
-    if (!exchangeId) {
+    const normalizedId = typeof exchangeId === 'string' ? exchangeId.trim() : '';
+    if (!normalizedId) {
         throw new Error('Exchange ID is required');
     }
 
-    if (exchangeId === 'mock-id' || exchangeId === 'test') {
+    if (normalizedId === 'mock-id' || normalizedId === 'test') {
         return {
             name: 'Mock',
             createdAt: new Date().toISOString(),
@@ -37,7 +38,7 @@ export async function fetchExchangeData(exchangeId: string, password?: string): 
         };
     }
 
-    let url = `https://rwa.y.at/miner/exchanges/${encodeURIComponent(exchangeId)}`;
+    let url = `https://rwa.y.at/miner/exchanges/${encodeURIComponent(normalizedId)}`;
 
     if (password) {
         url += `?password=${encodeURIComponent(password)}`;
@@ -46,14 +47,12 @@ export async function fetchExchangeData(exchangeId: string, password?: string): 
     const response = await fetch(url);
 
     if (!response.ok) {
-        const errorBody = await response.text();
-        console.error('Failed response body:', errorBody); // THIS IS THE CRUCIAL LOG
-        throw new Error(
-            `Failed to fetch miner stats: ${response.status} ${response.statusText}. Body: ${errorBody.substring(
-                0,
-                500,
-            )}`,
-        );
+        throw new Error(`Failed to fetch exchange data: ${response.status} ${response.statusText}`);
     }
-    return response.json();
+
+    const data: unknown = await response.json();
+    if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+        throw new Error('Invalid exchange data response');
+    }
+    return data as Exchange;
 }
